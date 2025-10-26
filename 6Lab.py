@@ -82,18 +82,18 @@
 
 #2 задача
 
-import logging
-
-file_handler = logging.FileHandler('file.log', mode='a', encoding='utf-8')
-console_handler = logging.StreamHandler()
-
-logging.basicConfig(
-    level=logging.INFO,
-    format='%(asctime)s - %(filename)s - %(levelname)s - %(message)s',
-    handlers=[file_handler, console_handler]
-)
-
-logging.info('Программа работает успешно')
-logging.error('Программа пошла по пизде')
-logging.warning("Внимание! Обнаружена странная активность.")
-logging.critical("Тоби пизда")
+# import logging
+#
+# file_handler = logging.FileHandler('file.log', mode='a', encoding='utf-8')
+# console_handler = logging.StreamHandler()
+#
+# logging.basicConfig(
+#     level=logging.INFO,
+#     format='%(asctime)s - %(filename)s - %(levelname)s - %(message)s',
+#     handlers=[file_handler, console_handler]
+# )
+#
+# logging.info('Программа работает успешно')
+# logging.error('Программа пошла по пизде')
+# logging.warning("Внимание! Обнаружена странная активность.")
+# logging.critical("Тоби пизда")

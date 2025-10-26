@@ -1,13 +1,9 @@
 from datetime import datetime
-
-from IPython.testing.tools import printed_msg
-
 from config import TOKEN
 import telebot
 from telebot import types
 
 bot = telebot.TeleBot(TOKEN)
-
 tasks = {}
 temp_tasks = {}
 
@@ -24,8 +20,10 @@ def callback(call):
         send_welcome(call.message)
     elif call.data == 'add':
         add_to_planner(call.message)
+    elif call.data == 'remove':
+        remove_task_start(call.message)
     elif call.data == 'show':
-        show_task(call.message)
+        show_task_start(call.message)
 
     elif call.data == 'priority_low':
         priority = "Низкий 🟢"
@@ -136,38 +134,67 @@ def add_task(title, description, deadline, priority):
         'priority': priority
     }
 
-def show_task(message):
-    number = []
-    for task_id  in tasks:
-        number.append(task_id)
+def show_task_start(message):
+    titles = []
+    for tasks.items in tasks:
+        titles.append(tasks.items['title'])
     if not tasks:
         bot.send_message(message.chat.id, "У вас ещё нет событий")
         menu(message.chat.id)
     else:
-        bot.send_message(message.chat.id, f"Введите ID события: {number}")
-        bot.register_next_step_handler(message, add_num)
+        bot.send_message(message.chat.id, f"Введите название события: {titles}")
+        bot.register_next_step_handler(message, process_task_id, action='show')
 
-def add_num(message):
-    num = int(message.text)
-    if num in tasks:
-        deadline = tasks[num]['deadline']
-        deadline_obj = datetime.strptime(deadline, "%Y-%m-%dT%H:%M:%S")
-        message_text = f"""
-        📝 Задача #{num}
 
-        Название: {tasks[num]['title']}
-        Описание: {tasks[num]['description']}
-        Дедлайн: {deadline_obj}
-        Приоритет: {tasks[num]['priority']}
-        """
-
-        
-        bot.send_message(message.chat.id, f"Инфо по заданию {num}")
-        bot.send_message(message.chat.id, message_text)
+def remove_task_start(message):
+    if not tasks:
+        bot.send_message(message.chat.id, "У вас ещё нет событий")
         menu(message.chat.id)
-    else:
-        bot.send_message(message.chat.id, "❌ Задачи с таким ID не существует!")
+        return
+
+    number = list(tasks.keys())
+    bot.send_message(message.chat.id, f"Введите ID задачи для удаления: {number}")
+    bot.register_next_step_handler(message, process_task_id, action='remove')
+
+
+def process_task_id(message, action):
+    try:
+        num = int(message.text)
+
+        if num not in tasks:
+            bot.send_message(message.chat.id, "❌ Задачи с таким ID не существует!")
+            menu(message.chat.id)
+            return
+
+        if action == 'show':
+            show_task(message, num)
+        elif action == 'remove':
+            remove_task(message, num)
+
+    except ValueError:
+        bot.send_message(message.chat.id, "❌ Введите корректный номер!")
         menu(message.chat.id)
+
+def show_task(message, num):
+    deadline = tasks[num]['deadline']
+    deadline_obj = datetime.strptime(deadline, "%Y-%m-%dT%H:%M:%S")
+    message_text = f"""
+            📝 Задача #{num}
+
+            Название: {tasks[num]['title']}
+            Описание: {tasks[num]['description']}
+            Дедлайн: {deadline_obj}
+            Приоритет: {tasks[num]['priority']}
+            """
+
+    bot.send_message(message.chat.id, f"Инфо по заданию {num}")
+    bot.send_message(message.chat.id, message_text)
+    menu(message.chat.id)
+
+def remove_task(message, num):
+    bot.send_message(message.chat.id, f"Задача {tasks[num]['title']} - удалена успешно")
+    tasks.pop(num)
+    menu(message.chat.id)
 
 
 if __name__ == '__main__':
